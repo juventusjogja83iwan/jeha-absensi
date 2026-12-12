@@ -93,7 +93,7 @@
 <button onclick="showPage('pengaturan')" data-nav="pengaturan" class="nav-item admin-only"><span class="nav-icon">⚙️</span>Setting</button>
 </div></nav>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, addDoc, getDocs, onSnapshot, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = { apiKey: "ISI_API_KEY", authDomain: "jeha.firebaseapp.com", projectId: "jeha", storageBucket: "jeha.appspot.com", messagingSenderId: "ISI", appId: "ISI" };
 let db=null; try{ const app=initializeApp(firebaseConfig); db=getFirestore(app); }catch(e){ console.log("Firebase belum diisi, pake Local dulu"); }
