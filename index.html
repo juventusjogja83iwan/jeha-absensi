@@ -157,5 +157,27 @@ localStorage.setItem = function(k,v){ _set(k,v); if(!syncing && (k.includes('jeh
 onSnapshot(ref, snap=>{ if(!snap.exists()){ upload(); return; } let d=snap.data(); if(!d.data) return; try{ let obj=JSON.parse(d.data); let incoming=obj["jeha_absen_v3"]; if(incoming && incoming!==localStorage.getItem("jeha_absen_v3")){ _set("jeha_absen_v3", incoming); } }catch(e){} });
 setTimeout(upload, 3000);
 </script>
+  <script>
+// KUNCI LOGIN ADMIN - jangan sampai hilang
+try{
+  // 1. Backup admin tiap kali buka
+  let u = localStorage.getItem("jeha_user");
+  if(u){ localStorage.setItem("jeha_admin_backup", u); }
+  // 2. Kalau jeha_user hilang, balikin dari backup
+  if(!localStorage.getItem("jeha_user")){
+    let b = localStorage.getItem("jeha_admin_backup");
+    if(b){ localStorage.setItem("jeha_user", b); }
+  }
+  // 3. Kalau ada yang clear() semua, tahan jeha_user + backup-nya
+  const _clear = localStorage.clear.bind(localStorage);
+  localStorage.clear = function(){
+    let u2 = localStorage.getItem("jeha_user");
+    let b2 = localStorage.getItem("jeha_admin_backup");
+    _clear();
+    if(u2) localStorage.setItem("jeha_user", u2);
+    if(b2) localStorage.setItem("jeha_admin_backup", b2);
+  };
+}catch(e){}
+</script>
 </body>
 </html>
