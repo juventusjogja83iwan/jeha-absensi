@@ -144,10 +144,10 @@ window.hapusSemuaData = () => {
 };
 </script>
   <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = { apiKey: "AIzaSyBGXJmJXd-w9cwjcZJR1bn53iQna_8UF2c", authDomain: "jeha-kasir-v5.firebaseapp.com", projectId: "jeha-kasir-v5", storageBucket: "jeha-kasir-v5.firebasestorage.app", messagingSenderId: "509227435482", appId: "1:509227435482:web:9c1b4c22d9c1f4c0c4d0a5e" };
-const app = initializeApp(firebaseConfig);
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const ref = doc(db, "jeha_absensi", "utama");
 let uploading = false;
