@@ -143,5 +143,17 @@ window.hapusSemuaData = () => {
   alert('Semua data sudah dikosongin!');
 };
 </script>
+  <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = { apiKey: "AIzaSyBGXJmJXd-w9cwjcZJR1bn53iQna_8UF2c", authDomain: "jeha-kasir-v5.firebaseapp.com", projectId: "jeha-kasir-v5", storageBucket: "jeha-kasir-v5.firebasestorage.app", messagingSenderId: "509227435482", appId: "1:509227435482:web:9c1b4c22d9c1f4c0c4d0a5e" };
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+window._fdb = db; window._fdoc = doc(db, "jeha_absensi", "utama");
+window._saveToFirebase = ()=>{ if(window.DB) setDoc(window._fdoc, JSON.parse(JSON.stringify(window.DB))).catch(e=>console.log(e)); };
+onSnapshot(window._fdoc, snap=>{ if(snap.exists()){ let d=snap.data(); if(window.DB && JSON.stringify(d)!==JSON.stringify(window.DB)){ window.DB=d; localStorage.setItem('jeha_absen_v3', JSON.stringify(window.DB)); if(window.renderAll) window.renderAll(); } } else if(window.DB){ setDoc(window._fdoc, JSON.parse(JSON.stringify(window.DB))); } });
+const _oldSave = window.saveDB;
+window.saveDB = ()=>{ if(_oldSave) _oldSave(); window._saveToFirebase(); };
+</script>
 </body>
 </html>
