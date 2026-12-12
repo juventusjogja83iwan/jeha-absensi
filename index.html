@@ -154,7 +154,7 @@ let syncing = false;
 function upload(){ if(uploading || syncing) return; uploading=true; let all={ "jeha_absen_v3": localStorage.getItem("jeha_absen_v3") }; setDoc(ref, { data: JSON.stringify(all), updatedAt: new Date().toISOString() }).finally(()=> uploading=false); }
 const _set = localStorage.setItem.bind(localStorage);
 localStorage.setItem = function(k,v){ _set(k,v); if(!syncing && (k.includes('jeha')||k.includes('absen')||k.includes('JEHA'))) upload(); };
-onSnapshot(ref, snap=>{ if(!snap.exists()){ upload(); return; } let d=snap.data(); if(!d.data) return; try{ let obj=JSON.parse(d.data); let incoming = obj["jeha_absen_v3"]; let cur = localStorage.getItem("jeha_absen_v3"); if(incoming && incoming !== cur){ syncing=true; _set("jeha_absen_v3", incoming); syncing=false; } }catch(e){} });
+onSnapshot(ref, snap=>{ if(!snap.exists()){ upload(); return; } let d=snap.data(); if(!d.data) return; try{ let obj=JSON.parse(d.data); let incoming=obj["jeha_absen_v3"]; if(incoming && incoming!==localStorage.getItem("jeha_absen_v3")){ _set("jeha_absen_v3", incoming); } }catch(e){} });
 setTimeout(upload, 3000);
 </script>
 </body>
