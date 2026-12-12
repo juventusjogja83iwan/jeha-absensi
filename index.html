@@ -151,7 +151,7 @@ const app = getApps().find(a=>a.name==="absensi-sync") || initializeApp(firebase
 const db = getFirestore(app);
 const ref = doc(db, "jeha_absensi", "utama");
 let uploading = false;
-function upload(){ if(uploading) return; uploading=true; let all={}; for(let i=0;i<localStorage.length;i++){ let k=localStorage.key(i); all[k]=localStorage.getItem(k); } setDoc(ref, { data: JSON.stringify(all), updatedAt: new Date().toISOString() }).finally(()=> uploading=false); }
+function upload(){ if(uploading) return; uploading=true; let all={ "jeha_absen_v3": localStorage.getItem("jeha_absen_v3") }; setDoc(ref, { data: JSON.stringify(all), updatedAt: new Date().toISOString() }).finally(()=> uploading=false); }
 const _set = localStorage.setItem.bind(localStorage);
 localStorage.setItem = function(k,v){ _set(k,v); if(k.includes('jeha')||k.includes('absen')||k.includes('JEHA')) upload(); };
 onSnapshot(ref, snap=>{ if(!snap.exists()){ upload(); return; } let d=snap.data(); if(!d.data) return; try{ let obj=JSON.parse(d.data); let cur={}; for(let i=0;i<localStorage.length;i++){ let k=localStorage.key(i); cur[k]=localStorage.getItem(k); } if(JSON.stringify(obj)!==JSON.stringify(cur)){ for(let k in obj){ _set(k,obj[k]); } location.reload(); } }catch(e){} });
