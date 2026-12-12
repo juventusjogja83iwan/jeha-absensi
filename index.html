@@ -143,17 +143,18 @@ window.hapusSemuaData = () => {
 };
 </script>
   <script type="module">
-import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = { apiKey: "AIzaSyBGXJmJXd-w9cwjcZJR1bn53iQna_8UF2c", authDomain: "jeha-kasir-v5.firebaseapp.com", projectId: "jeha-kasir-v5", storageBucket: "jeha-kasir-v5.firebasestorage.app", messagingSenderId: "509227435482", appId: "1:509227435482:web:9c1b4c22d9c1f4c0c4d0a5e" };
 const app = getApps().find(a=>a.name==="absensi-sync") || initializeApp(firebaseConfig, "absensi-sync");
 const db = getFirestore(app);
 const ref = doc(db, "jeha_absensi", "utama");
 let uploading = false;
-function upload(){ if(uploading) return; uploading=true; let all={ "jeha_absen_v3": localStorage.getItem("jeha_absen_v3") }; setDoc(ref, { data: JSON.stringify(all), updatedAt: new Date().toISOString() }).finally(()=> uploading=false); }
+let syncing = false;
+function upload(){ if(uploading || syncing) return; uploading=true; let all={ "jeha_absen_v3": localStorage.getItem("jeha_absen_v3") }; setDoc(ref, { data: JSON.stringify(all), updatedAt: new Date().toISOString() }).finally(()=> uploading=false); }
 const _set = localStorage.setItem.bind(localStorage);
-localStorage.setItem = function(k,v){ _set(k,v); if(k.includes('jeha')||k.includes('absen')||k.includes('JEHA')) upload(); };
-onSnapshot(ref, snap=>{ if(!snap.exists()){ upload(); return; } let d=snap.data(); if(!d.data) return; try{ let obj=JSON.parse(d.data); let cur={}; for(let i=0;i<localStorage.length;i++){ let k=localStorage.key(i); cur[k]=localStorage.getItem(k); } if(JSON.stringify(obj)!==JSON.stringify(cur)){ for(let k in obj){ _set(k,obj[k]); } location.reload(); } }catch(e){} });
+localStorage.setItem = function(k,v){ _set(k,v); if(!syncing && (k.includes('jeha')||k.includes('absen')||k.includes('JEHA'))) upload(); };
+onSnapshot(ref, snap=>{ if(!snap.exists()){ upload(); return; } let d=snap.data(); if(!d.data) return; try{ let obj=JSON.parse(d.data); let incoming = obj["jeha_absen_v3"]; let cur = localStorage.getItem("jeha_absen_v3"); if(incoming && incoming !== cur){ syncing=true; _set("jeha_absen_v3", incoming); syncing=false; } }catch(e){} });
 setTimeout(upload, 3000);
 </script>
 </body>
